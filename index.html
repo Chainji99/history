@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONOS — World History Archive | พงศาวดารประวัติศาสตร์โลก</title>
+  <meta name="description" content="Interactive bilingual world history museum archive spanning 300,000 BCE to 2026 CE — 7 Grand Epochs, Timeline, World Atlas, Key Figures, Inventions & Quiz." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="intro-active">
+  <!-- Multi-Layered Celestial Museum Background -->
+  <div class="bg-cosmos-stage" aria-hidden="true">
+    <div class="bg-cosmos-photo"></div>
+    <div class="bg-aurora-mesh"></div>
+    <svg class="bg-celestial-rings" viewBox="0 0 1200 1200" fill="none">
+      <circle class="cel-ring-1" cx="600" cy="600" r="540" stroke="rgba(212,175,55,0.12)" stroke-width="1" stroke-dasharray="6 14" />
+      <circle class="cel-ring-2" cx="600" cy="600" r="430" stroke="rgba(235,208,130,0.09)" stroke-width="1" />
+      <circle class="cel-ring-3" cx="600" cy="600" r="310" stroke="rgba(157,117,255,0.12)" stroke-width="1" stroke-dasharray="2 10" />
+      <line x1="600" y1="30" x2="600" y2="1170" stroke="rgba(212,175,55,0.05)" stroke-width="1" />
+      <line x1="30" y1="600" x2="1170" y2="600" stroke="rgba(212,175,55,0.05)" stroke-width="1" />
+      <polygon points="600,120 1015,840 185,840" stroke="rgba(212,175,55,0.06)" stroke-width="1" fill="none" />
+      <polygon points="600,1080 185,360 1015,360" stroke="rgba(212,175,55,0.06)" stroke-width="1" fill="none" />
+    </svg>
+    <canvas id="starfield-canvas"></canvas>
+    <div class="bg-vignette"></div>
+  </div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-1" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow-2" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       CINEMATIC ENTRANCE CURTAIN
+       ===================================================================== -->
+  <div id="intro-curtain" class="intro-curtain" role="dialog" aria-label="CHRONOS Entrance Animation">
+    <div class="curtain-panel curtain-top"></div>
+    <div class="curtain-panel curtain-bottom"></div>
+    <div class="horizon-beam"></div>
+
+    <div class="intro-center">
+      <div class="astrolabe-loader">
+        <svg class="astrolabe-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <circle class="ring-outer" cx="100" cy="100" r="90" stroke="#D4AF37" stroke-width="1.5" />
+          <circle class="ring-mid" cx="100" cy="100" r="68" stroke="#EBD082" stroke-width="1.2" stroke-dasharray="10 6" />
+          <circle class="ring-inner" cx="100" cy="100" r="45" stroke="#B28622" stroke-width="1.4" />
+          <path class="star-core" d="M100 64 L107 93 L136 100 L107 107 L100 136 L93 107 L64 100 L93 93 Z" fill="#FBF3D5" />
+          <circle cx="100" cy="10" r="3" fill="#FFFDF5" />
+          <circle cx="190" cy="100" r="3" fill="#D4AF37" />
+          <circle cx="100" cy="190" r="3" fill="#D4AF37" />
+          <circle cx="10" cy="100" r="3" fill="#FFFDF5" />
+        </svg>
+      </div>
+      <div class="intro-kicker">CHRONOS • WORLD HISTORY ARCHIVE</div>
+      <div id="intro-year-counter" class="intro-year-counter">300,000 BCE</div>
+      <div id="intro-epoch-label" class="intro-epoch-label">จุดเริ่มต้นแห่งมวลมนุษยชาติ</div>
+      <button id="skip-intro-btn" class="skip-intro-btn" type="button" data-i18n="skipIntro">ข้ามอนิเมชั่น →</button>
+    </div>
+  </div>
+
+  <div id="scroll-progress-bar" class="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       STICKY NAVIGATION BAR
+       ===================================================================== -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#hero" class="brand-logo">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#D4AF37" stroke-width="1.6" />
+            <path d="M12 4L14 10L20 12L14 14L12 20L10 14L4 12L10 10Z" fill="#FBF3D5" />
+          </svg>
+        </div>
+        <div class="brand-text-group">
+          <span class="brand-title">CHRONOS</span>
+          <span class="brand-sub" data-i18n="brandSub">พงศาวดารประวัติศาสตร์โลก</span>
+        </div>
+      </a>
+
+      <ul id="nav-links" class="nav-links">
+        <li><a href="#epochs" data-i18n="navEpochs">7 ยุคสมัย</a></li>
+        <li><a href="#timeline" data-i18n="navTimeline">เส้นเวลาโลก</a></li>
+        <li><a href="#atlas" data-i18n="navAtlas">แผนที่อารยธรรม</a></li>
+        <li><a href="#figures" data-i18n="navFigures">บุคคลสำคัญ</a></li>
+        <li><a href="#inventions" data-i18n="navInventions">นวัตกรรม</a></li>
+        <li><a href="#quiz" data-i18n="navQuiz">แบบทดสอบ</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button id="lang-th-btn" class="lang-btn active" type="button">TH</button>
+          <button id="lang-en-btn" class="lang-btn" type="button">EN</button>
+        </div>
+
+        <button id="open-search-btn" class="icon-btn" type="button" title="Quick Search (/)">
+          <span>🔍</span>
+          <span data-i18n="searchBtn">ค้นหา</span>
+          <span class="kbd-hint">/</span>
+        </button>
+
+        <button id="replay-intro-btn" class="icon-btn" type="button" title="Replay Intro">
+          <span>✦</span>
+          <span>Intro</span>
+        </button>
+
+        <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================
+         HERO SECTION
+         =================================================================== -->
+    <section id="hero" class="hero">
+      <div class="hero-content">
+        <div class="hero-badge hero-stagger hero-stagger-1">
+          <span class="pulse-dot"></span>
+          <span data-i18n="heroBadge">สารานุกรมประวัติศาสตร์โลกแบบอินเทอร์แอกทีฟ • 300,000 BCE – 2026 CE</span>
+        </div>
+
+        <h1 class="hero-title hero-stagger hero-stagger-2">
+          <span data-i18n="heroTitle1">บันทึกแห่งกาลเวลา</span><br />
+          <span class="gold-gradient" data-i18n="heroTitle2">ประวัติศาสตร์โลกฉบับสมบูรณ์</span>
+        </h1>
+
+        <p class="hero-subtitle hero-stagger hero-stagger-3" data-i18n="heroSubtitle">
+          เดินทางผ่าน 7 มหายุคสมัยของมนุษยชาติ ตั้งแต่กำเนิด Homo sapiens พีระมิดแห่งกิซา เส้นทางสายไหม
+          กรุงศรีอยุธยา ยุคเรอเนสซองส์ การปฏิวัติอุตสาหกรรม ไปจนถึงยุคอวกาศและปัญญาประดิษฐ์
+        </p>
+
+        <div class="hero-cta-group hero-stagger hero-stagger-4">
+          <a href="#timeline" class="btn-primary">
+            <span data-i18n="ctaTimeline">สำรวจเส้นเวลาประวัติศาสตร์</span>
+            <span>↓</span>
+          </a>
+          <a href="#atlas" class="btn-secondary" data-i18n="ctaAtlas">🗺️ เปิดแผนที่อารยธรรมโลก</a>
+          <a href="#quiz" class="btn-secondary" data-i18n="ctaQuiz">🏆 ทดสอบความรู้</a>
+        </div>
+
+        <div class="hero-stats hero-stagger hero-stagger-5">
+          <div class="stat-item">
+            <span class="stat-value" data-count-target="7">0</span>
+            <span class="stat-label" data-i18n="statEpochs">มหายุคสมัยโลก</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="stat-events-count" data-count-target="24">0</span>
+            <span class="stat-label" data-i18n="statEvents">จุดเปลี่ยนประวัติศาสตร์</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" data-count-target="12">0</span>
+            <span class="stat-label" data-i18n="statCivs">อู่อารยธรรมสำคัญ</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" data-count-target="12">0</span>
+            <span class="stat-label" data-i18n="statInventions">นวัตกรรมพลิกโลก</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual-wrap hero-stagger hero-stagger-3">
+        <div class="hero-halo-ring" aria-hidden="true"></div>
+        <div id="hero-tilt-card" class="hero-visual-card">
+          <img src="assets/hero-astrolabe.jpg" alt="Astrolabe of Ages" class="hero-artwork" />
+          <div class="hero-visual-overlay">
+            <div class="hero-orbit-tag">CHRONOS • BILINGUAL ARCHIVE (TH / EN)</div>
+            <div class="hero-caption-box">
+              <h3 data-i18n="heroCardTitle">เข็มทิศแห่งกาลเวลา (Astrolabe of Ages)</h3>
+              <p data-i18n="heroCardDesc">คลิกเลือกยุคสมัย เหตุการณ์ หรือปักหมุดอารยธรรมบนแผนที่เพื่อเจาะลึกเบื้องหลังเหตุการณ์จริง</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 1: 7 GRAND EPOCHS
+         =================================================================== -->
+    <section id="epochs" class="section">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">01 • THE SEVEN GRAND EPOCHS</span>
+        <h2 class="section-title" data-i18n="sec1Title">7 มหายุคสมัยแห่งมวลมนุษยชาติ</h2>
+        <p class="section-desc" data-i18n="sec1Desc">
+          คลิกที่ยุคสมัยใดก็ได้เพื่อกรองและกระโดดไปยังเหตุการณ์สำคัญของยุคนั้นในเส้นเวลาทันที
+        </p>
+      </div>
+
+      <div id="epochs-grid" class="epochs-grid reveal"></div>
+
+      <div class="era-banners-duo reveal">
+        <div class="era-banner-card" data-jump-era="ancient">
+          <img src="assets/era-ancient.jpg" alt="Ancient Civilizations" loading="lazy" />
+          <div class="era-banner-content">
+            <span>ANCIENT &amp; CLASSICAL WORLD</span>
+            <h4 data-i18n="bannerAncientTitle">รากฐานอารยธรรมลุ่มน้ำ &amp; จักรวรรดิคลาสสิก</h4>
+            <p data-i18n="bannerAncientDesc">จากอักษรคูนิฟอร์ม พีระมิดแห่งกิซา สู่ปรัชญากรีกและเส้นทางสายไหม — คลิกเพื่อสำรวจ</p>
+          </div>
+        </div>
+
+        <div class="era-banner-card" data-jump-era="contemporary">
+          <img src="assets/era-modern.jpg" alt="Modern and Space Era" loading="lazy" />
+          <div class="era-banner-content">
+            <span>RENAISSANCE TO AI ERA</span>
+            <h4 data-i18n="bannerModernTitle">จากแท่นพิมพ์และกลจักรไอน้ำ สู่ห้วงอวกาศและ AI</h4>
+            <p data-i18n="bannerModernDesc">เส้นโค้งแห่งนวัตกรรมที่เร่งความเร็วของประวัติศาสตร์มนุษย์แบบทวีคูณ — คลิกเพื่อสำรวจ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: MASTER INTERACTIVE TIMELINE
+         =================================================================== -->
+    <section id="timeline" class="section">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">02 • INTERACTIVE MASTER TIMELINE</span>
+        <h2 class="section-title" data-i18n="sec2Title">เส้นเวลาประวัติศาสตร์โลกฉบับสมบูรณ์</h2>
+        <p class="section-desc" data-i18n="sec2Desc">
+          ค้นหา กรองตามยุคสมัย ภูมิภาค หรือหมวดหมู่ จากนั้นคลิกที่การ์ดเหตุการณ์เพื่อเปิดแฟ้มข้อมูลเชิงลึก
+        </p>
+      </div>
+
+      <div class="timeline-controls glass-spotlight reveal">
+        <div class="controls-top-bar">
+          <div class="search-box">
+            <span class="search-icon">🔎</span>
+            <input id="tl-search-input" type="text" placeholder="ค้นหาเหตุการณ์..." aria-label="Search timeline" />
+          </div>
+
+          <div class="select-filters">
+            <select id="tl-region-filter" class="filter-select" aria-label="Filter by region"></select>
+            <select id="tl-category-filter" class="filter-select" aria-label="Filter by category"></select>
+          </div>
+        </div>
+
+        <div id="tl-era-pills" class="era-pill-bar"></div>
+
+        <div class="timeline-count-bar">
+          <span id="tl-result-count"></span>
+          <button id="tl-reset-btn" class="era-pill" type="button" data-i18n="resetBtn">รีเซ็ตตัวกรอง</button>
+        </div>
+      </div>
+
+      <div id="timeline-wrapper" class="timeline-wrapper"></div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 3: INTERACTIVE WORLD CIVILIZATIONS MAP
+         =================================================================== -->
+    <section id="atlas" class="section">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">03 • INTERACTIVE CIVILIZATIONS ATLAS</span>
+        <h2 class="section-title" data-i18n="sec3Title">แผนที่อารยธรรมและจุดกำเนิดความรุ่งเรือง</h2>
+        <p class="section-desc" data-i18n="sec3Desc">
+          คลิกที่หมุดเรืองแสงบนแผนที่โลกเพื่อสำรวจราชธานี แม่น้ำสายหลัก โบราณสถาน และมรดกของแต่ละอารยธรรม
+        </p>
+      </div>
+
+      <div class="atlas-layout reveal">
+        <div class="map-stage">
+          <div class="map-filter-strip" id="atlas-quick-chips"></div>
+
+          <div class="map-svg-container">
+            <svg id="world-atlas-svg" class="world-svg" viewBox="0 0 1000 500" role="img" aria-label="World Civilizations Map">
+              <g stroke="rgba(212,175,55,0.08)" stroke-width="0.7">
+                <line x1="0" y1="125" x2="1000" y2="125" />
+                <line x1="0" y1="250" x2="1000" y2="250" />
+                <line x1="0" y1="375" x2="1000" y2="375" />
+                <line x1="250" y1="0" x2="250" y2="500" />
+                <line x1="500" y1="0" x2="500" y2="500" />
+                <line x1="750" y1="0" x2="750" y2="500" />
+              </g>
+
+              <path class="continent-path" d="M85,82 L145,65 L235,72 L292,102 L272,145 L245,175 L220,215 L242,248 L225,260 L195,240 L165,205 L128,175 L102,135 Z" />
+              <path class="continent-path" d="M295,40 L365,32 L385,68 L345,92 L305,78 Z" />
+              <path class="continent-path" d="M248,268 L298,274 L348,312 L342,368 L305,425 L278,468 L260,445 L252,365 L238,315 Z" />
+              <path class="continent-path" d="M442,95 L495,78 L552,85 L575,115 L555,152 L525,168 L485,172 L455,158 L438,130 Z" />
+              <path class="continent-path" d="M442,190 L512,185 L568,208 L595,252 L572,308 L548,378 L512,412 L485,365 L475,305 L432,265 L425,222 Z" />
+              <path class="continent-path" d="M565,112 L645,88 L765,86 L868,112 L895,152 L855,182 L815,212 L788,248 L758,282 L732,262 L702,225 L678,255 L652,228 L612,235 L578,205 L568,162 Z" />
+              <path class="continent-path" d="M845,170 L862,155 L868,185 L848,195 Z" />
+              <path class="continent-path" d="M745,296 L795,295 L818,315 L775,325 Z" />
+              <path class="continent-path" d="M785,342 L862,338 L898,372 L878,425 L815,432 L778,395 Z" />
+
+              <path class="trade-route" d="M775,195 Q690,175 595,205 Q555,195 515,172" />
+              <path class="trade-route" d="M775,195 Q760,255 752,268 Q710,270 685,230 Q620,255 552,222" />
+              <path class="trade-route" d="M495,145 Q360,165 235,245" />
+              <path class="trade-route" d="M495,145 Q340,145 185,185" />
+
+              <g id="atlas-pins-layer"></g>
+            </svg>
+          </div>
+
+          <div style="font-size: 0.76rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+            <span data-i18n="mapLegend"></span>
+            <span data-i18n="mapHint"></span>
+          </div>
+        </div>
+
+        <aside id="atlas-inspector" class="atlas-inspector glass-spotlight" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 4: HALL OF ICONS & THINKERS
+         =================================================================== -->
+    <section id="figures" class="section">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">04 • HALL OF ICONS &amp; THINKERS</span>
+        <h2 class="section-title" data-i18n="sec4Title">ทำเนียบบุคคลสำคัญผู้เปลี่ยนโฉมหน้าโลก</h2>
+        <p class="section-desc" data-i18n="sec4Desc"></p>
+      </div>
+
+      <div id="figures-filter-bar" class="figures-filter-bar reveal"></div>
+      <div id="figures-grid" class="figures-grid reveal"></div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 5: INVENTIONS & CAUSE-EFFECT CHAINS
+         =================================================================== -->
+    <section id="inventions" class="section">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">05 • BREAKTHROUGHS &amp; CAUSE-EFFECT</span>
+        <h2 class="section-title" data-i18n="sec5Title">นวัตกรรมพลิกโลก และลูกโซ่แห่งประวัติศาสตร์</h2>
+        <p class="section-desc" data-i18n="sec5Desc"></p>
+      </div>
+
+      <div id="inventions-grid" class="inventions-grid reveal"></div>
+
+      <div class="chains-box glass-spotlight reveal">
+        <h3 style="font-family: var(--font-serif-th); font-size: 1.38rem; color: var(--gold-100); margin-bottom: 0.35rem;" data-i18n="chainsTitle"></h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.2rem;" data-i18n="chainsDesc"></p>
+        <div id="chain-tabs" class="chain-tabs"></div>
+        <div id="chain-steps" class="chain-steps"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 6: INTERACTIVE QUIZ
+         =================================================================== -->
+    <section id="quiz" class="section">
+      <div class="section-header centered reveal">
+        <span class="section-eyebrow">06 • CHRONOS MASTERY QUIZ</span>
+        <h2 class="section-title" data-i18n="sec6Title">แบบทดสอบปราชญ์แห่งประวัติศาสตร์โลก</h2>
+        <p class="section-desc" data-i18n="sec6Desc"></p>
+      </div>
+
+      <div id="quiz-container" class="quiz-container glass-spotlight reveal"></div>
+    </section>
+  </main>
+
+  <div id="floating-era-pill" class="floating-era-pill" aria-live="polite">
+    <span class="pulse-dot"></span>
+    <span id="floating-era-text">CHRONOS</span>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div style="font-family: var(--font-display); font-size: 1.3rem; color: var(--gold-100); letter-spacing: 0.14em; font-weight: 700;">
+          CHRONOS — WORLD HISTORY ARCHIVE
+        </div>
+        <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.25rem;" data-i18n="footerDesc"></p>
+      </div>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button id="footer-replay-btn" class="btn-secondary" type="button" data-i18n="footerReplay"></button>
+        <a href="#hero" class="btn-primary" data-i18n="backToTop"></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       HISTORICAL DOSSIER MODAL
+       ===================================================================== -->
+  <div id="dossier-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dossier-title">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <span id="dossier-meta" class="tl-year"></span>
+          <h3 id="dossier-title" style="font-family: var(--font-serif-th); font-size: 1.65rem; color: var(--gold-100); margin-top: 0.5rem;"></h3>
+        </div>
+        <button id="dossier-close-btn" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <p id="dossier-summary" style="color: var(--text-primary); font-size: 0.98rem; margin-bottom: 1rem;"></p>
+
+      <div class="dossier-grid">
+        <div class="dossier-box">
+          <h5 data-i18n="dossierCauses"></h5>
+          <p id="dossier-causes"></p>
+        </div>
+        <div class="dossier-box">
+          <h5 data-i18n="dossierImpact"></h5>
+          <p id="dossier-impact"></p>
+        </div>
+      </div>
+
+      <div class="dossier-box" style="margin-bottom: 0.85rem;">
+        <h5 data-i18n="dossierFigures"></h5>
+        <p id="dossier-figures"></p>
+      </div>
+
+      <div class="dossier-box" style="border-color: rgba(212,175,55,0.34); background: rgba(212,175,55,0.06);">
+        <h5 data-i18n="dossierFunFact"></h5>
+        <p id="dossier-funfact"></p>
+      </div>
+
+      <div class="modal-nav-footer">
+        <button id="dossier-prev-btn" class="btn-secondary" type="button" data-i18n="prevEvent"></button>
+        <button id="dossier-next-btn" class="btn-secondary" type="button" data-i18n="nextEvent"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       GLOBAL INSTANT SEARCH MODAL
+       ===================================================================== -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Quick Search">
+    <div class="modal-card" style="max-width: 640px;">
+      <div class="modal-top" style="margin-bottom: 0.75rem;">
+        <h3 style="font-family: var(--font-serif-th); font-size: 1.3rem; color: var(--gold-100);" data-i18n="searchModalTitle"></h3>
+        <button id="search-close-btn" class="modal-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="search-box">
+        <span class="search-icon">🔎</span>
+        <input id="global-search-input" type="text" placeholder="" />
+      </div>
+      <div id="global-search-results" class="search-results-list"></div>
+    </div>
+  </div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
